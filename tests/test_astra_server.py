@@ -1,0 +1,45 @@
+import json
+import threading
+import unittest
+from http.client import HTTPConnection
+from unittest.mock import patch
+from urllib.error import HTTPError
+
+from src.utils import astra_server
+
+
+class AstraTest(unittest.TestCase):
+    def setUp(self):
+        server = astra_server.make_server()
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        self.address = server.address
+
+    def post(self, path, data, origin=None):
+        conn = HTTPConnection(self.address, timeout=5)
+        self.addCleanup(conn.close)
+        conn.request("POST", path, json.dumps(data), {
+            "Content-Type": "application/json", "Origin": origin or "http://" + self.address})
+        result = conn.getresponse()
+        return result.status, json.loads(result.read())
+
+    @patch.object(astra_server, "router")
+    def test_catalog_and_origin(self, router):
+        self.assertEqual(self.post("/models", {}, "https://example.org")[0], 403)
+        router.assert_not_called()
+        router.return_value = {"data": [{"id": "sample"}]}
+        self.assertEqual(self.post("/models", {}), (200, {"models": ["sample"]}))
+        router.assert_called_once_with("models")
+
+    @patch.object(astra_server, "router")
+    def test_chat(self, router):
+        data = dict(model="sample", key="mock", prompt="piston")
+        router.return_value = {"choices": [{"message": {"content": "answer"}}]}
+        self.assertEqual(self.post("/generate", data), (200, {"content": "answer"}))
+        path, key, payload = router.call_args.args
+        self.assertEqual((path, key, payload["model"]), ("chat/completions", "mock", "sample"))
+        self.assertNotIn("mock", json.dumps(payload))
+        router.side_effect = HTTPError("test", 401, "mock", {}, None)
+        self.assertEqual(self.post("/generate", data), (401, {}))
+        self.assertEqual(self.post("/generate", dict(data, key="bad\nkey"))[0], 400)

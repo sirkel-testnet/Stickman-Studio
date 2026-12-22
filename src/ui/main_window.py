@@ -431,7 +431,13 @@ class MainWindow(QMainWindow):
         from PySide6.QtGui import QDesktopServices
         from PySide6.QtWidgets import QMessageBox
         page = Path(__file__).resolve().parents[2] / "astra" / "index.html"
-        url = QUrl.fromLocalFile(str(page))
+        from utils.astra_server import start_server
+        try:
+            if not getattr(self, "_astra_url", None):
+                self._astra_url = start_server()
+            url = QUrl(self._astra_url)
+        except OSError:
+            url = QUrl.fromLocalFile(str(page))
         url.setFragment(self._script_edit.toPlainText().strip()[:1200], QUrl.ParsingMode.DecodedMode)
         if not page.exists() or not QDesktopServices.openUrl(url):
             QMessageBox.warning(self, "Astra 3D", "Buka astra/index.html di Chrome atau Edge.")
