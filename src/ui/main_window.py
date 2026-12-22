@@ -425,6 +425,18 @@ class _StatusCheckWorker(QThread):
 class MainWindow(QMainWindow):
     """Primary desktop interface for Stickman Studio."""
 
+    def _open_astra(self):
+        from pathlib import Path
+        from PySide6.QtCore import QUrl
+        from PySide6.QtGui import QDesktopServices
+        from PySide6.QtWidgets import QMessageBox
+        page = Path(__file__).resolve().parents[2] / "astra" / "index.html"
+        url = QUrl.fromLocalFile(str(page))
+        url.setFragment(self._script_edit.toPlainText().strip()[:1200], QUrl.ParsingMode.DecodedMode)
+        if not page.exists() or not QDesktopServices.openUrl(url):
+            QMessageBox.warning(self, "Astra 3D", "Buka astra/index.html di Chrome atau Edge.")
+
+
     def __init__(
         self,
         config_manager,
@@ -677,6 +689,11 @@ class MainWindow(QMainWindow):
 
         mode_hbox.addWidget(self._mode_moving_btn, stretch=1)
         mode_hbox.addWidget(self._mode_cis_btn, stretch=1)
+        astra = QPushButton("✦ Astra 3D")
+        astra.setObjectName("modeBtn")
+        astra.setToolTip("Buka studio 3D di browser dengan naskah saat ini")
+        astra.clicked.connect(self._open_astra)
+        mode_hbox.addWidget(astra, stretch=1)
         lv.addWidget(mode_frame)
 
         # CIS panel (shown only when CIS mode active)

@@ -1,0 +1,20 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GhalzMotion · Astra 3D</title>
+<style>
+*{box-sizing:border-box}body{background:#090b0e;color:#f5f6fa;font:15px system-ui;margin:0}header{padding:21px 5%;border-bottom:1px solid #26292e;font-size:18px}b,output{color:#81f3ce}main{max-width:1040px;margin:28px auto;display:grid;grid-template-columns:1fr 1fr;gap:5%;padding:0 4%}section{min-width:0}label,small,summary{display:block;color:#abb3bc;font-size:13px;margin:16px 0 7px}input,textarea,select,button{font:inherit;border-radius:10px;border:1px solid #343940;background:#171b20;color:inherit;padding:12px;width:100%;accent-color:#81f3ce}button,summary,select{cursor:pointer}button:hover{border-color:#81f3ce}button:disabled{opacity:.45}textarea{resize:vertical;line-height:1.45}.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}canvas{display:block;margin:auto;width:min(100%,37vh);border-radius:16px}#save{background:#81f3ce;color:#09120f;font-weight:650;margin:18px 0 8px}#status{display:block;min-height:36px;font-size:13px}h1{letter-spacing:-1px;margin:0}summary{color:#81f3ce}#seek{flex:3}#plan{font:13px monospace} @media(max-width:700px){main{display:block}section{margin-bottom:20px}}
+</style>
+<header><b>✦</b> GhalzMotion &nbsp; / &nbsp; Astra 3D</header>
+<main><section><canvas id="screen" width="540" height="960"></canvas>
+<div class="row"><button id="play">Jeda</button><input type="range" id="seek" aria-label="Posisi" value="0" max="1000"></div></section>
+<section><h1>Studio 3D</h1>
+<label for="scene">Adegan</label><select id="scene"><option value="bot">Kurir robot · Serah terima energi</option><option value="engine">Cutaway · Piston dan poros engkol</option><option value="orbit">Diorama · Bumi dan Bulan</option></select>
+<label for="style">Gerak kamera</label><select id="style"><option value="flow">Astra Animation · Continuous</option><option value="cut">Astra Edits · Match cuts</option></select>
+<label for="script">Teks layar · satu baris per bagian</label><textarea rows="4" id="script"></textarea>
+<div class="row"><div><label for="seconds">Durasi (detik)</label><input id="seconds" type="number" min="1" max="120" value="12"></div><div><label for="fps">FPS</label><select id="fps"><option>30</option><option>60</option></select></div><div><label for="res">Vertikal</label><select id="res"><option>540</option><option>720</option><option selected>1080</option></select></div></div>
+<button id="save">Ekspor MP4</button><output id="status">Render lokal · tanpa audio</output>
+<details><summary>+ Arahan AI dan impor SKILL.md</summary>
+<small>Pilih panduan opsional. Salin prompt ke AI pilihanmu, lalu tempel JSON hasilnya di bawah. Teks panduan dan naskah ikut disalin. Tidak ada unggahan otomatis.</small>
+<label><input style="width:auto" type="checkbox" id="lesson"> Sertakan panduan kamera GhalzMotion</label><input type="file" id="skill" accept=".md,.txt"><button id="prompt">Salin prompt</button>
+<textarea id="plan" rows="4" placeholder="Tempel JSON di sini"></textarea><button id="apply">Terapkan JSON</button></details>
+</section></main>
+<script src="vendor/three.min.js"></script><script src="vendor/mp4-muxer.js"></script><script src="guides/motion.js"></script><script src="studio.js"></script></html>
