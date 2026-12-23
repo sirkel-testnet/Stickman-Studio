@@ -1,10 +1,18 @@
-# GhalzMotion · Astra Studio v0.3
+# GhalzMotion · Astra Studio v0.4
 
 ## Menjalankan di Windows
 
 Ekstrak seluruh ZIP branch feature/astra-3d. Jalankan Astra.bat dengan Python 3.11+ dan biarkan terminal terbuka. Gunakan Chrome atau Edge dengan WebCodecs H.264. Alternatifnya, jalankan aplikasi desktop dari source sesuai INSTALLATION.md lalu klik Astra Studio. Tombol desktop membawa hingga 1.200 karakter naskah sebagai fragmen URL yang dapat muncul di riwayat browser.
 
 Buka astra/index.html langsung untuk mode lokal tanpa NaraRouter dan ekspor tanpa audio. WebGL diperlukan hanya untuk mode 3D. Pertahankan struktur folder vendor, guides, dan pop. Installer resmi upstream belum mencakup modifikasi ini.
+
+## Dari satu prompt ke MP4
+
+1. Jalankan Astra.bat dan pilih **AI Coding Agent · Topik bebas 2D**. Masukkan topik, misalnya “Kenapa gaji terasa habis sehari setelah gajian?” Atur durasi dan masukkan key serta ID model NaraRouter.
+2. Pilih audio lokal jika perlu. Klik **Generate Video MP4** sekali. Model menulis kode gambar, gerakan, dan subtitle. Setelah validasi, browser merender setiap frame dan menyusun MP4. Biarkan tab terbuka sampai muncul pemutar dan **Unduh MP4**.
+3. Untuk mengganti audio, subtitle atau resolusi, klik **Render ulang adegan saat ini · tanpa API**. Ini juga bisa dipakai untuk mencoba contoh Gajian tanpa key. Unduh hasil sebelum render berikutnya atau sebelum menutup tab.
+
+Agent menggunakan bahasa gambar 2D terbatas. Acorn mengurai tiap potongan kode dan Studio hanya menjalankan operasi gambar dan matematika yang dikenali. Variabel u menunjukkan progres satu adegan dari 0 hingga 1 dan t menunjukkan detik sejak video mulai. Gunakan prompt lengkap di Arahan AI untuk daftar operasi. Model tidak selalu mengikuti format. Jika validasi gagal, periksa JSON dan perbaiki adegan yang disebut sebelum menerapkan ulang. Tidak ada panggilan perbaikan berbayar otomatis. Mode 3D masih memakai adegan bawaan. Tidak ada pembuatan suara otomatis.
 
 ## Stickman 2D
 
@@ -37,7 +45,7 @@ Pilih durasi 1–120 detik, 30/60 fps, lebar 540, 720 atau 1080. Ekspor 1080 men
 
 ## NaraRouter dan 3D
 
-Server menggunakan port acak pada 127.0.0.1. Muat model membaca katalog publik. Generate mengirim topik, teks layar, dan panduan yang dipilih ke https://router.bynara.id/v1/chat/completions sesuai tarif akun. Kunci digunakan di header otorisasi, tanpa disimpan di proyek. Kosongkan kolom seusai penggunaan. Periksa isi SKILL.md sebelum mengaktifkan Sertakan panduan. Untuk jalur manual, salin prompt ke AI pilihan lalu tempel JSON hasilnya. Hanya data terstruktur diterima, tanpa eksekusi kode keluaran AI.
+Server menggunakan port acak pada 127.0.0.1. Muat model membaca katalog publik. Generate mengirim topik, teks layar, dan panduan yang dipilih ke https://router.bynara.id/v1/chat/completions sesuai tarif akun. Kunci digunakan di header otorisasi, tanpa disimpan di proyek. Kosongkan kolom seusai penggunaan. Periksa isi SKILL.md sebelum mengaktifkan Sertakan panduan. Untuk jalur manual, salin prompt ke AI pilihan lalu tempel JSON hasilnya. Studio tidak menjalankan JavaScript bebas dari model.
 
 Mode 3D mendukung bot, engine dan orbit dengan kamera flow atau cut. Contoh JSON
 
@@ -47,4 +55,4 @@ Mode 3D mendukung bot, engine dan orbit dengan kamera flow atau cut. Contoh JSON
 
 ## Lisensi
 
-Berdasarkan Stickman Studio oleh Atharv Hatwar. Three.js dan mp4-muxer disertai lisensi MIT di vendor. Poppins dan Barlow Condensed disertakan lengkap bersama SIL Open Font License di pop.
+Berdasarkan Stickman Studio oleh Atharv Hatwar. Acorn, Three.js dan mp4-muxer disertai lisensi MIT di vendor. Poppins dan Barlow Condensed disertakan lengkap bersama SIL Open Font License di pop.

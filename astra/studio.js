@@ -137,15 +137,25 @@ try {
 } catch {
   imported = location.hash.slice(1);
 }
-const isPop = () => ['pop', 'queue'].includes($('scene').value);
+const isPop = () => ['agent', 'pop', 'queue'].includes($('scene').value);
 let shots = ModernPop.example.map((row) => row.slice());
 const drafts = new Map();
-let current = imported ? 'bot' : 'queue';
+let current = 'agent';
+let program = MotionAgent.demo;
 const captions = () => $('script').value.split(/\r?\n/);
-const expected = () => ($('scene').value === 'queue' ? ModernPop.lines.length : shots.length);
+const expected = () =>
+  current === 'agent'
+    ? program.shots.length
+    : $('scene').value === 'queue'
+      ? ModernPop.lines.length
+      : shots.length;
 const duration = () => Math.max(1, Math.min(120, Math.round(+$('seconds').value) || 12));
 function resetScript(key) {
-  if (key === 'queue') {
+  if (key === 'agent') {
+    program = MotionAgent.demo;
+    $('seconds').value = program.seconds;
+    $('script').value = program.shots.map((s) => s.caption).join('\n');
+  } else if (key === 'queue') {
     $('script').value = ModernPop.lines.map((row) => row[2]).join('\n');
     $('seconds').value = 45;
   } else if (key === 'pop') {
@@ -201,23 +211,36 @@ $('shotNumber').onchange = () => {
   editShot();
 };
 
+function programJSON() {
+  return JSON.stringify(
+    {
+      scene: 'agent',
+      seconds: duration(),
+      shots: program.shots.map((shot, i) => ({ caption: captions()[i] || '', code: shot.code })),
+    },
+    null,
+    2,
+  );
+}
 function syncMode() {
   const mode = $('scene').value;
   $('cameraOptions').hidden = isPop();
   $('popTools').hidden = !isPop();
   $('script').rows = isPop() ? 6 : 4;
   $('hint').textContent =
-    mode === 'queue'
-      ? 'Versi asli 45 detik. Ubah 22 subtitle sesuai urutan. Untuk topik lain pilih Cerita baru.'
-      : mode === 'pop'
-        ? 'Isi topik di NaraRouter untuk membuat adegan baru. Atur judul, ekspresi, dan gerakan di Edit per adegan.'
-        : '';
+    mode === 'agent'
+      ? 'Masukkan topik untuk membuat animasi baru. Preview awal adalah contoh Gajian.'
+      : mode === 'queue'
+        ? 'Versi asli 45 detik. Ubah 22 subtitle sesuai urutan. Untuk topik lain pilih Cerita baru.'
+        : mode === 'pop'
+          ? 'Isi topik di NaraRouter untuk membuat adegan baru. Atur judul, ekspresi, dan gerakan di Edit per adegan.'
+          : '';
   $('shotTools').hidden = mode !== 'pop';
   if (mode === 'pop') {
     $('plan').value = storyJSON();
     $('shotNumber').replaceChildren(...shots.map((row, i) => new Option('Adegan ' + (i + 1), i)));
     showShot();
-  } else $('plan').value = '';
+  } else $('plan').value = mode === 'agent' ? programJSON() : '';
   updateCount();
 }
 function updateCount() {
@@ -239,7 +262,7 @@ function switchScene() {
 }
 $('scene').value = current;
 resetScript(current);
-if (imported) $('script').value = imported;
+if (imported) $('topic').value = imported;
 else $('fps').value = '60';
 syncMode();
 $('scene').onchange = switchScene;
@@ -249,7 +272,8 @@ $('resetStory').onclick = () => {
 };
 $('script').addEventListener('input', () => {
   updateCount();
-  if(current==='pop') $('plan').value=storyJSON();
+  if (current === 'pop') $('plan').value = storyJSON();
+  if (current === 'agent') $('plan').value = programJSON();
 });
 $('srt').onclick = () => {
   if (captions().length > expected()) return say('Terlalu banyak baris subtitle.');
@@ -274,6 +298,7 @@ $('srt').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 };
 function draw(t) {
+  if ($('scene').value === 'agent') return ModernPop.agent(t, program, captions(), duration());
   if ($('scene').value === 'queue') return ModernPop.queue(Math.min(0.999999, t) * 45, captions());
   if ($('scene').value === 'pop') return ModernPop.story(t, shots, captions());
   if (!renderer) {
@@ -345,7 +370,8 @@ let playing = true,
   last = performance.now();
 $('seconds').onchange = () => {
   $('seconds').value = duration();
-  if(current==='pop') $('plan').value=storyJSON();
+  if (current === 'pop') $('plan').value = storyJSON();
+  if (current === 'agent') $('plan').value = programJSON();
 };
 function pause() {
   playing = false;
@@ -381,6 +407,15 @@ async function buildPrompt(include) {
   const file = include && $('skill').files[0];
   if (file && file.size > 100000) throw Error('Panduan maksimal 100 KB.');
   const brief = (include && $('lesson').checked ? motionLesson + '\n' : '') + (file ? await file.text() : '');
+  if (current === 'agent') {
+    return [
+      MotionAgent.prompt(duration()),
+      'Topik video:',
+      $('topic').value,
+      'Panduan gaya opsional:',
+      brief,
+    ].join('\n');
+  }
   if (isPop()) {
     const directive =
       current === 'pop'
@@ -429,7 +464,20 @@ $('prompt').onclick = async () => {
 function applyPlan() {
   try {
     const p = JSON.parse($('plan').value);
-    if (!Number.isInteger(p.seconds) || p.seconds < 1 || p.seconds > 120) throw Error();
+    if (!Number.isInteger(p.seconds) || p.seconds < 1 || p.seconds > 120)
+      throw Error('Durasi harus 1–120 detik.');
+    if (p.scene === 'agent') {
+      const next = MotionAgent.prepare(p);
+      $('scene').value = 'agent';
+      switchScene();
+      program = next;
+      $('seconds').value = p.seconds;
+      $('script').value = program.shots.map((s) => s.caption).join('\n');
+      syncMode();
+      draw(0);
+      say('Kode valid. Preview siap.');
+      return true;
+    }
     if (p.scene === 'queue' || p.scene === 'pop') {
       if (p.scene === 'queue') {
         if (
@@ -469,7 +517,11 @@ function applyPlan() {
     draw(t);
     say('Arahan diterapkan.');
     return true;
-  } catch {
+  } catch (error) {
+    if (current === 'agent') {
+      say(error.message);
+      return false;
+    }
     say('Cek JSON. Gunakan format sesuai mode dan durasi 1–120 detik.');
   }
 }
@@ -484,7 +536,7 @@ if (!local) {
 }
 async function requestNara(path, body) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 125000);
+  const timer = setTimeout(() => controller.abort(), 245000);
   try {
     const response = await fetch(path, {
       method: 'POST',
@@ -516,11 +568,12 @@ async function runNara(generate) {
   const key = $('key').value.trim(),
     model = $('model').value.trim(),
     topic = $('topic').value.trim();
-  if (generate && (!key || !model || (!topic && !$('script').value.trim())))
+  if (generate && (!key || !model || (!topic && (current === 'agent' || !$('script').value.trim()))))
     return notice('Isi key, model, dan topik atau naskah.');
   const inputs = document.querySelectorAll('button,input,textarea,select');
   inputs.forEach((el) => (el.disabled = true));
-  notice(generate ? 'Menunggu jawaban model…' : 'Mengambil katalog…');
+  if (generate) say('');
+  notice(generate ? '1/2 · Menyiapkan animasi dengan NaraRouter…' : 'Mengambil katalog…');
   try {
     if (!generate) {
       const { models } = await requestNara('/models', {});
@@ -543,8 +596,15 @@ async function runNara(generate) {
       return notice('Jawaban tidak sesuai mode. Lihat Arahan AI.');
     }
     $('plan').value = answer;
-    if (applyPlan()) notice('Selesai. Naskah dan adegan sudah diterapkan.');
-    else notice('Format jawaban tidak sesuai. Cek JSON di Arahan AI. Adegan lama tetap dipakai.');
+    if (applyPlan()) {
+      notice('2/2 · Merender video di perangkat ini…');
+      const ok = await renderMovie();
+      notice(
+        ok
+          ? 'Video siap diputar dan diunduh.'
+          : 'Ekspor gagal. Periksa pesan di bawah lalu render ulang tanpa API.',
+      );
+    } else notice('Format jawaban tidak sesuai. Cek bagian Kode dan JSON.');
   } catch (e) {
     notice(
       e.name === 'AbortError'
@@ -560,9 +620,26 @@ async function runNara(generate) {
 $('refresh').onclick = () => runNara(false);
 $('generate').onclick = () => runNara(true);
 
-$('save').onclick = async () => {
+function clearResult() {
+  const video = $('movie');
+  video.pause();
+  if (video.src) URL.revokeObjectURL(video.src);
+  video.removeAttribute('src');
+  $('download').removeAttribute('href');
+  $('result').hidden = true;
+  $('progress').hidden = true;
+  say('');
+}
+$('save').onclick = () => {
+  notice('');
+  return renderMovie();
+};
+async function renderMovie() {
   if (busy) return;
   busy = true;
+  clearResult();
+  $('progress').value = 0;
+  $('progress').hidden = false;
   const controls = document.querySelectorAll('button:enabled,input:enabled,select:enabled,textarea:enabled');
   controls.forEach((el) => (el.disabled = true));
   let encoder, failure;
@@ -615,6 +692,7 @@ $('save').onclick = async () => {
         frame.close();
       }
       if (i % 10 === 0 || encoder.encodeQueueSize > 6) {
+        $('progress').value = (i + 1) / n;
         say('Render ' + (i + 1) + ' / ' + n);
         do {
           await new Promise((r) => setTimeout(r, 5));
@@ -625,14 +703,31 @@ $('save').onclick = async () => {
     if (failure) throw failure;
     if (sound) StudioSound.add(mux, sound, duration());
     mux.finalize();
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([target.buffer], { type: 'video/mp4' }));
-    a.download = 'Astra-' + $('scene').value + '.mp4';
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-    say('MP4 selesai. Cek unduhan browser.');
+    const url = URL.createObjectURL(new Blob([target.buffer], { type: 'video/mp4' }));
+    $('movie').src = url;
+    $('download').href = url;
+    $('download').download = 'Astra-' + current + '.mp4';
+    $('result').hidden = false;
+    $('progress').value = 1;
+    pause();
+    say(
+      'MP4 siap · ' +
+        duration() +
+        ' detik · ' +
+        width +
+        ' × ' +
+        height +
+        ' · ' +
+        fps +
+        ' fps' +
+        (sound ? ' · AAC' : ' · tanpa audio'),
+    );
+    $('result').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    return true;
   } catch (e) {
+    $('progress').hidden = true;
     say('Gagal ekspor. ' + e.message);
+    return false;
   } finally {
     if (encoder && encoder.state !== 'closed') encoder.close();
     canvas.width = 540;
@@ -642,4 +737,4 @@ $('save').onclick = async () => {
     busy = false;
     draw(t);
   }
-};
+}

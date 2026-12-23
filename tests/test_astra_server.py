@@ -51,10 +51,19 @@ class AstraTest(unittest.TestCase):
                                                      prompt="kantor"))[0], 200)
         self.assertIn("shots", router.call_args.args[-1]["messages"][0]["content"])
 
+    @patch.object(astra_server, "router")
+    def test_agent(self, router):
+        router.return_value = {"choices": [{"message": {"content": "{}"}}]}
+        request = dict(mode="agent", model="sample", key="mock", prompt="Gajian")
+        self.assertEqual(self.post("/generate", request), (200, {"content": "{}"}))
+        messages = router.call_args.args[-1]["messages"]
+        self.assertIn("restricted drawing language", messages[0]["content"])
+        self.assertEqual(messages[1]["content"], "Gajian")
+
     def test_local_assets_and_audio(self):
         conn = HTTPConnection(self.address, timeout=10)
         self.addCleanup(conn.close)
-        for name in ["pop/modern.js", "pop/sound.js", "pop/poppins.ttf", "pop/barlow-condensed.ttf"]:
+        for name in ["pop/agent.js", "vendor/acorn.js", "pop/modern.js", "pop/sound.js", "pop/poppins.ttf", "pop/barlow-condensed.ttf"]:
             conn.request("GET", "/" + name)
             response = conn.getresponse()
             self.assertEqual(response.status, 200)

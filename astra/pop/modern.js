@@ -775,6 +775,38 @@ window.ModernPop = (() => {
     }
     caption(text[i] || '', u, u * 3);
   }
+  function agent(time, movie, subtitles, seconds) {
+    const progress = Math.min(time, 0.999999) * movie.shots.length;
+    const i = Math.floor(progress),
+      u = progress - i;
+    t = time * seconds;
+    c.setTransform(C.width / 540, 0, 0, C.width / 540, 0, 0);
+    c.lineCap = c.lineJoin = 'round';
+    const bound = (n, max) => Math.min(max, Math.max(0, n));
+    const pen = {
+      bg: (color) => box(0, 0, 540, 960, color, 0, null),
+      set: (name) => background(name, u),
+      rect: (x, y, w, h, f, r = 0, l = 4) => box(x, y, w, h, f, bound(r, 400), K, bound(l, 32)),
+      circle: (x, y, r, f, l = 4) => oval(x, y, r, r, f, K, bound(l, 32)),
+      oval: (x, y, a, b, f, l = 4) => oval(x, y, a, b, f, K, bound(l, 32)),
+      line: (x, y, a, b, f, l = 5) => line(f, Math.max(1, bound(l, 100)), [x, y], [a, b]),
+      triangle: (x, y, a, b, h, k, f) => poly(f, [x, y], [a, b], [h, k]),
+      text: (v, x, y, size, color = K) => txt(v, x, y, Math.max(8, bound(size, 108)), color),
+      bubble: (x, y, v, size = 23) => bubble(x, y, v, Math.max(10, bound(size, 38))),
+      star: (x, y, r, f = Y) => star(x, y, bound(r, 200), f),
+      push: (x, y, z = 1, r = 0) => push(x, y, bound(z, 4), r),
+      pop: end,
+      actor: (x, y, z, kind = 'hero', mood = 'normal', phase = 0, dir = 1, item = 'none') => {
+        prop = item;
+        floorShadow(x, y, bound(z, 4) * 48);
+        person(x, y, bound(z, 4), kind, mood, phase, dir < 0 ? -1 : 1);
+      },
+    };
+    pen.bg(N);
+    movie.shots[i].run(pen, u, t);
+    if (i && u < 0.07) box(-540 * e(u / 0.07), 0, 540, 960, B, 0, null);
+    caption(subtitles[i] || '', u, (u * seconds) / movie.shots.length);
+  }
   function valid(rows) {
     return (
       Array.isArray(rows) &&
@@ -814,6 +846,7 @@ window.ModernPop = (() => {
     );
   }
   return {
+    agent,
     queue,
     story,
     valid,

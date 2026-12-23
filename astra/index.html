@@ -107,7 +107,36 @@
       width: min(100%, 37vh);
       border-radius: 16px;
     }
-    #save {
+    #result {
+      margin: 12px 0;
+    }
+    #result video {
+      background: black;
+      display: block;
+      width: min(100%, 29vh);
+      margin: auto;
+      border-radius: 12px;
+    }
+    #download {
+      display: block;
+      text-align: center;
+      padding: 12px;
+      background: #81f3ce;
+      color: #07150f;
+      text-decoration: none;
+      font-weight: bold;
+      border-radius: 10px;
+      margin-top: 10px;
+    }
+    #progress {
+      width: 100%;
+      accent-color: #81f3ce;
+    }
+    #notice {
+      display: block;
+      margin-top: 8px;
+    }
+    #generate {
       background: #81f3ce;
       color: #09120f;
       font-weight: 650;
@@ -140,7 +169,7 @@
       }
     }
   </style>
-  <header><b>✦</b> GhalzMotion &nbsp; / &nbsp; Astra Studio</header>
+  <header><b>✦</b> GhalzMotion &nbsp; / &nbsp; Astra Studio v0.4</header>
   <main>
     <section>
       <canvas id="screen" width="540" height="960"></canvas>
@@ -154,6 +183,7 @@
       <label for="scene">Adegan</label
       ><select id="scene">
         <optgroup label="Stickman 2D">
+          <option value="agent">AI Coding Agent · Topik bebas 2D</option>
           <option value="queue">Modern Pop · Antrean Sebelah</option>
           <option value="pop">Modern Pop · Cerita baru</option>
         </optgroup>
@@ -164,6 +194,66 @@
         </optgroup>
       </select>
       <small id="hint"></small>
+      <div class="row">
+        <div>
+          <label for="seconds">Durasi (detik)</label
+          ><input id="seconds" type="number" min="1" max="120" value="12" />
+        </div>
+        <div>
+          <label for="fps">FPS</label
+          ><select id="fps">
+            <option>30</option>
+            <option>60</option>
+          </select>
+        </div>
+        <div>
+          <label for="res">Vertikal</label
+          ><select id="res">
+            <option>540</option>
+            <option>720</option>
+            <option selected>1080</option>
+          </select>
+        </div>
+      </div>
+      <details id="nara" open>
+        <summary>NaraRouter · Buat video dari prompt</summary>
+        <label for="topic">Topik atau arahan revisi</label>
+        <input id="topic" placeholder="Contoh: salah masuk ruang rapat" />
+        <label for="key">API key NaraRouter</label>
+        <input
+          id="key"
+          type="password"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Hanya untuk sesi ini"
+        />
+        <label for="model">ID model</label>
+        <div class="row">
+          <input id="model" list="models" value="gpt-6.3-astra" autocomplete="off" /><datalist
+            id="models"
+          ></datalist
+          ><button id="refresh">Muat model</button>
+        </div>
+        <small
+          >Generate mengirim topik, teks layar, dan panduan yang dicentang ke NaraRouter. Biaya mengikuti
+          model. Studio merender MP4 otomatis setelah menerima jawaban valid. Tanpa audio lokal, hasilnya
+          tanpa suara.</small
+        >
+        <label
+          ><input type="checkbox" id="include" style="width: auto" /> Sertakan panduan dari bagian Arahan
+          AI</label
+        >
+        <button id="generate">Generate Video MP4</button>
+        <output id="notice" aria-live="polite"></output>
+      </details>
+      <div id="exportArea">
+        <progress id="progress" max="1" value="0" hidden></progress>
+        <output id="status" aria-live="polite">Siap</output>
+        <section id="result" hidden>
+          <video id="movie" controls playsinline></video><a id="download">Unduh MP4</a>
+        </section>
+        <button id="save">Render ulang adegan saat ini · tanpa API</button>
+      </div>
       <div id="cameraOptions">
         <label for="style">Gerak kamera</label
         ><select id="style">
@@ -204,27 +294,6 @@
           </div>
         </details>
       </div>
-      <div class="row">
-        <div>
-          <label for="seconds">Durasi (detik)</label
-          ><input id="seconds" type="number" min="1" max="120" value="12" />
-        </div>
-        <div>
-          <label for="fps">FPS</label
-          ><select id="fps">
-            <option>30</option>
-            <option>60</option>
-          </select>
-        </div>
-        <div>
-          <label for="res">Vertikal</label
-          ><select id="res">
-            <option>540</option>
-            <option>720</option>
-            <option selected>1080</option>
-          </select>
-        </div>
-      </div>
       <details>
         <summary>Musik, efek suara atau narasi lokal</summary>
         <small
@@ -234,39 +303,8 @@
         <input type="file" id="sound" accept="audio/*,video/mp4" /><audio controls id="listen" hidden></audio
         ><button id="clearAudio">Lepas audio</button>
       </details>
-      <details id="nara" open>
-        <summary>NaraRouter · Buat naskah dan pilih adegan</summary>
-        <label for="topic">Topik atau arahan revisi</label>
-        <input id="topic" placeholder="Contoh: salah masuk ruang rapat" />
-        <label for="key">API key NaraRouter</label>
-        <input
-          id="key"
-          type="password"
-          autocomplete="off"
-          spellcheck="false"
-          placeholder="Hanya untuk sesi ini"
-        />
-        <label for="model">ID model</label>
-        <div class="row">
-          <input id="model" list="models" value="gpt-6-luna" autocomplete="off" /><datalist
-            id="models"
-          ></datalist
-          ><button id="refresh">Muat model</button>
-        </div>
-        <small
-          >Generate mengirim topik, teks layar, dan panduan yang dicentang ke NaraRouter. Biaya mengikuti
-          model. Hasil valid langsung diterapkan. Pilih Cerita baru untuk mengganti topik.</small
-        >
-        <label
-          ><input type="checkbox" id="include" style="width: auto" /> Sertakan panduan dari bagian Arahan
-          AI</label
-        >
-        <button id="generate">Generate dengan NaraRouter</button>
-        <output id="notice" aria-live="polite"></output>
-      </details>
-      <button id="save">Ekspor MP4</button><output id="status">Render lokal</output>
       <details>
-        <summary>+ Arahan AI dan impor SKILL.md</summary>
+        <summary>Kode, JSON dan impor SKILL.md</summary>
         <small
           >Pilih panduan opsional. Salin prompt ke AI pilihanmu, lalu tempel JSON hasilnya di bawah. Teks
           panduan dan naskah ikut disalin. Tidak ada unggahan otomatis.</small
@@ -276,7 +314,7 @@
           GhalzMotion</label
         ><input type="file" id="skill" accept=".md,.txt" /><button id="prompt">Salin prompt</button>
         <textarea id="plan" rows="4" placeholder="Tempel JSON di sini"></textarea
-        ><button id="apply">Terapkan JSON</button>
+        ><button id="apply">Terapkan ke preview</button>
       </details>
     </section>
   </main>
@@ -285,5 +323,7 @@
   <script src="guides/motion.js"></script>
   <script src="pop/modern.js"></script>
   <script src="pop/sound.js"></script>
+  <script src="vendor/acorn.js"></script>
+  <script src="pop/agent.js"></script>
   <script src="studio.js"></script>
 </html>
