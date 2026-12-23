@@ -1,38 +1,50 @@
-# GhalzMotion · Astra 3D v0.2
+# GhalzMotion · Astra Studio v0.3
 
-Modifikasi source Stickman Studio milik Atharv Hatwar, commit 93bbf3960042053b9078e9e59a3eeaa587d89209. Lisensi upstream tetap berlaku.
+## Menjalankan di Windows
 
-## Mulai di Windows
+Ekstrak seluruh ZIP branch feature/astra-3d. Jalankan Astra.bat dengan Python 3.11+ dan biarkan terminal terbuka. Gunakan Chrome atau Edge dengan WebCodecs H.264. Alternatifnya, jalankan aplikasi desktop dari source sesuai INSTALLATION.md lalu klik Astra Studio. Tombol desktop membawa hingga 1.200 karakter naskah sebagai fragmen URL yang dapat muncul di riwayat browser.
 
-1. Ekstrak seluruh ZIP. Klik Astra.bat atau buka astra/index.html di Chrome atau Edge modern dengan WebGL2 dan WebCodecs H.264. Pakai folder lengkap dengan vendor dan guides. Astra.bat memerlukan Python 3.11+ untuk NaraRouter. Membuka HTML langsung hanya mendukung mode offline.
-2. Pilih robot, piston, atau orbit. Pilih kamera kontinu atau empat potongan. Setiap baris teks mendapat durasi sama. Kosongkan untuk video tanpa teks. Teks kustom dipertahankan saat ganti adegan.
-3. Pilih durasi 1–120 detik, FPS dan lebar piksel. Ekspor MP4 vertikal tanpa audio. Tab harus tetap terbuka. Video disusun dalam RAM, jadi coba 540 atau 720 untuk durasi panjang. Saat memakai 1080 dan 60 FPS, gunakan komputer dengan memori yang cukup.
-4. Untuk aplikasi desktop lengkap ikuti INSTALLATION.md dari upstream lalu jalankan run.bat dari source. Tombol Astra 3D membuka browser default dengan maksimal 1.200 karakter pertama naskah di fragmen URL lokal. Fragmen dapat muncul di riwayat browser. Gunakan Astra.bat jika ingin menghindarinya. Installer resmi upstream tidak menyertakan mod ini.
+Buka astra/index.html langsung untuk mode lokal tanpa NaraRouter dan ekspor tanpa audio. WebGL diperlukan hanya untuk mode 3D. Pertahankan struktur folder vendor, guides, dan pop. Installer resmi upstream belum mencakup modifikasi ini.
 
-## NaraRouter
+## Stickman 2D
 
-Buka Astra.bat dan biarkan terminal aktif, atau klik Astra 3D dari desktop versi source dan biarkan aplikasi aktif. Server hanya mendengarkan di 127.0.0.1 pada port acak. Tutup terminal atau aplikasi untuk menghentikannya.
+- **Modern Pop · Antrean Sebelah** membuka animasi contoh 45 detik. Ubah 22 subtitle sesuai urutan waktu asli. Kosongkan baris untuk menyembunyikan teks. Durasi lain mempercepat atau memperlambat seluruh animasi termasuk waktunya di SRT. Dialog pada balon dan gambar cerita ini tetap.
+- **Modern Pop · Cerita baru** membuka contoh lain. Masukkan topik, durasi dan model di panel NaraRouter, lalu klik Generate. AI memilih latar, aksi, ekspresi, benda, judul, dan subtitle per adegan dari pilihan renderer. Setiap adegan mendapat waktu sama. Buka Edit per adegan untuk mengubah pilihan manual dan melihat hasilnya. Baris ke-N di kolom teks mengatur subtitle adegan ke-N.
+- Gunakan Unduh SRT untuk subtitle terpisah. Subtitle juga tampil di MP4. Selama pratinjau, geser posisi untuk memeriksa frame. Pulihkan contoh menghapus perubahan mode aktif. Perubahan disimpan dalam memori tab selama sesi. Salin JSON cerita sebelum menutup tab untuk dipakai kembali.
 
-Isi topik atau revisi, API key, dan ID model. Muat model hanya mengambil katalog publik. Pilih dari daftar atau ketik ID sendiri. Generate mengirim satu permintaan chat ke https://router.bynara.id/v1/chat/completions dan bisa memakai saldo. Kunci tidak disimpan oleh aplikasi, ditulis ke log, atau dimasukkan ke prompt. Kosongkan kolom setelah selesai.
+Contoh masukan di Arahan AI untuk Cerita baru
 
-Topik dan teks layar dikirim bersama pengaturan adegan. Untuk mengirim panduan, pilih panduan kamera atau file di Arahan AI lalu centang Sertakan panduan di panel NaraRouter. Periksa isi file sebelum mengirim. Hasil yang lolos validasi langsung diterapkan. Jika format salah, edit respons di Arahan AI. Render tetap lokal.
+```json
+{"scene":"pop","seconds":6,"shots":[["city","smile","walk","phone","Pagi hari","Hari ini gue datang awal."],["desk","shock","react","none","Kantor kosong","Lupa kalau hari ini Minggu."]]}
+```
 
-## Arahan AI opsional
+Gunakan 1–40 adegan. Tiap baris berisi enam string berurutan.
 
-Masukkan topik di teks layar. Buka Arahan AI, centang panduan kamera GhalzMotion atau pilih SKILL.md tepercaya hingga 100 KB. Klik Salin prompt. Baca isinya sebelum menempel ke layanan AI pilihanmu. Hanya teks yang disalin. Tidak ada API key, eksekusi kode skill atau upload otomatis. Tempel balasan JSON tanpa pagar kode, lalu Terapkan JSON.
+| Isian | Pilihan |
+|---|---|
+| Latar | shop, city, park, desk, comic, race |
+| Ekspresi | normal, smile, shock, mad, sad, wave |
+| Aksi | enter, walk, jump, talk, dash, react |
+| Benda | bag, ice, none, phone |
+| Judul | 1–30 karakter |
+| Subtitle | 1–64 karakter |
 
-Contoh yang bisa dicoba tanpa AI
+## Audio dan ekspor
+
+Pilih satu file audio atau MP4 lokal hingga 128 MB yang bisa didekode browser. Misalnya, pilih Antrean-Sebelah.mp4 sebagai sumber musik dan efek untuk contoh 45 detik. File contoh dan suara tidak didistribusikan dalam repo. Pemutar audio terpisah dari pratinjau visual. Saat ekspor, browser mendekode suara ke PCM stereo, memotong atau menambahkan hening sesuai durasi, dan mengirim PCM hanya ke server 127.0.0.1 untuk dikodekan menjadi AAC. FFmpeg harus tersedia di PATH atau ffmpeg/ffmpeg.exe atau ffmpeg/bin/ffmpeg.exe di root proyek. Tanpa file audio, ekspor berjalan tanpa FFmpeg.
+
+Pilih durasi 1–120 detik, 30/60 fps, lebar 540, 720 atau 1080. Ekspor 1080 menggambar langsung ke kanvas 1080 × 1920. Tab perlu tetap terbuka. Ekspor memakai RAM, turunkan resolusi untuk perangkat terbatas.
+
+## NaraRouter dan 3D
+
+Server menggunakan port acak pada 127.0.0.1. Muat model membaca katalog publik. Generate mengirim topik, teks layar, dan panduan yang dipilih ke https://router.bynara.id/v1/chat/completions sesuai tarif akun. Kunci digunakan di header otorisasi, tanpa disimpan di proyek. Kosongkan kolom seusai penggunaan. Periksa isi SKILL.md sebelum mengaktifkan Sertakan panduan. Untuk jalur manual, salin prompt ke AI pilihan lalu tempel JSON hasilnya. Hanya data terstruktur diterima, tanpa eksekusi kode keluaran AI.
+
+Mode 3D mendukung bot, engine dan orbit dengan kamera flow atau cut. Contoh JSON
 
 ```json
 {"scene":"engine","style":"cut","seconds":12,"lines":["Ikuti pin jingga.","Pin ikut berputar.","Batang penghubung bergerak.","Piston naik dan turun."]}
 ```
 
-Scene tersedia bot, engine, orbit. Style flow atau cut. Gunakan empat teks pendek, maksimal 100 karakter per teks. Mode cut terinspirasi teknik Astra Edits. Panduan ringkas GhalzMotion ada di guides/motion.js. Panduan Astra pribadi bisa dimuat dari file lokal. Three.js 0.160.0 dan mp4-muxer 5.2.2 disertakan beserta lisensinya.
+## Lisensi
 
-## Batas versi
-
-Adegan prosedural, ilustratif dan berulang. Belum ada generasi geometri bebas, sinkronisasi timeline desktop, audio, Blender, atau impor plugin ZIP. Untuk menambah adegan, buat grup dan fungsi gerak dalam studio.js, lalu perbarui pilihan HTML, naskah, prompt, serta validasi. Tes ekspor pendek di Chrome Linux. Windows dan antarmuka PySide6 belum diuji langsung.
-
-## Memasang patch di fork
-
-Gunakan patch hanya jika belum memakai ZIP lengkap. Di root fork pada versi dasar yang sesuai, jalankan git apply --check Astra.patch lalu git apply Astra.patch. Jangan pasang dua kali.
+Berdasarkan Stickman Studio oleh Atharv Hatwar. Three.js dan mp4-muxer disertai lisensi MIT di vendor. Poppins dan Barlow Condensed disertakan lengkap bersama SIL Open Font License di pop.

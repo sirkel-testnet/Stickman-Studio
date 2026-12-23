@@ -695,9 +695,9 @@ class MainWindow(QMainWindow):
 
         mode_hbox.addWidget(self._mode_moving_btn, stretch=1)
         mode_hbox.addWidget(self._mode_cis_btn, stretch=1)
-        astra = QPushButton("✦ Astra 3D")
+        astra = QPushButton("✦ Astra Studio")
         astra.setObjectName("modeBtn")
-        astra.setToolTip("Buka studio 3D di browser dengan naskah saat ini")
+        astra.setToolTip("Buka studio 2D dan 3D di browser dengan naskah saat ini")
         astra.clicked.connect(self._open_astra)
         mode_hbox.addWidget(astra, stretch=1)
         lv.addWidget(mode_frame)

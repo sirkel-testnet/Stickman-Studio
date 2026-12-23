@@ -43,3 +43,26 @@ class AstraTest(unittest.TestCase):
         router.side_effect = HTTPError("test", 401, "mock", {}, None)
         self.assertEqual(self.post("/generate", data), (401, {}))
         self.assertEqual(self.post("/generate", dict(data, key="bad\nkey"))[0], 400)
+
+    @patch.object(astra_server, "router")
+    def test_pop_chat(self, router):
+        router.return_value = {"choices": [{"message": {"content": "{}"}}]}
+        self.assertEqual(self.post("/generate", dict(mode="pop", model="sample", key="mock",
+                                                     prompt="kantor"))[0], 200)
+        self.assertIn("shots", router.call_args.args[-1]["messages"][0]["content"])
+
+    def test_local_assets_and_audio(self):
+        conn = HTTPConnection(self.address, timeout=10)
+        self.addCleanup(conn.close)
+        for name in ["pop/modern.js", "pop/sound.js", "pop/poppins.ttf", "pop/barlow-condensed.ttf"]:
+            conn.request("GET", "/" + name)
+            response = conn.getresponse()
+            self.assertEqual(response.status, 200)
+            self.assertGreater(len(response.read()), 100)
+        self.assertEqual(self.post("/audio", {}, "https://example.org")[0], 403)
+        self.assertEqual(self.post("/audio", {})[0], 415)
+        with patch.object(astra_server.subprocess, "run") as run:
+            conn.request("POST", "/audio", b"123", {"Origin": "http://" + self.address,
+                                                     "Content-Type": "application/octet-stream"})
+            self.assertEqual(conn.getresponse().status, 413)
+            run.assert_not_called()
